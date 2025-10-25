@@ -472,9 +472,51 @@ const firebaseConfig = {
         root.appendChild(b);
       });
     }
+// Convierte "Partido 25/10 Rosario" → "partido-25-10-rosario"
+function slugify(str){
+  return (str || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // saca tildes
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')                      // no alfanum → guión
+    .replace(/^-+|-+$/g, '')                          // guiones extremos
+    .slice(0, 60);                                    // límite razonable
+}
 
     // ========= Admin acciones =========
-    async function adminSave(){
+async function adminSave(){
+  // sanitizamos el ID para que Firestore lo acepte
+  const rawId   = $('#matchIdInput').value.trim() || 'partido';
+  const id      = slugify(rawId);
+  const title   = $('#titleInput').value.trim() || 'Partido';
+  const subtitle= $('#subtitleInput').value.trim() || '';
+  let sizeSel   = $('#sizeSelect').value;
+  let maxPlayers= parseInt($('#maxPlayersInput').value,10) || 5;
+  if (sizeSel !== 'custom') maxPlayers = parseInt(sizeSel, 10);
+
+  const size = maxPlayers;
+  const idChanged = state.match.id !== id;
+
+  // reflejamos el slug en el input para que el usuario vea el ID final
+  $('#matchIdInput').value = id;
+
+  state.match = { ...state.match, id, title, subtitle, size, maxPlayers };
+
+  try{
+    await saveMatch();
+
+    if (idChanged) {
+      // cambiamos URL y listener al nuevo doc
+      history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
+      state.matchId = id;
+      if (state.unsub) { state.unsub(); state.unsub = null; }
+      await loadMatch(id);
+    }
+  } catch (e){
+    console.error('adminSave error:', e);
+    alert('No pude guardar el partido. Revisá la consola (adminSave error).');
+  }
+}
+
   const id = $('#matchIdInput').value.trim() || 'partido';
   const title = $('#titleInput').value.trim() || 'Partido';
   const subtitle = $('#subtitleInput').value.trim() || '';
