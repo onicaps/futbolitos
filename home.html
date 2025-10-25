@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Partido de Fútbol · Inscripción</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121833;
+      --muted: #8fa1ff;
+      --accent: #7cf29a;
+      --danger: #ff6b6b;
+      --text: #eaf0ff;
+      --subtext: #b9c2ff;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1200px 600px at 20% -10%, #1a2454 0%, #0b1020 40%, #0b1020 100%);color:var(--text)}
+    .container{max-width:960px;margin:24px auto;padding:16px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .badge{font-size:12px;padding:6px 10px;border-radius:999px;background:#1b2450;color:var(--muted);border:1px solid rgba(143,161,255,.2)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00));border:1px solid rgba(255,255,255,.07);backdrop-filter: blur(3px);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+    @media (max-width: 840px){.grid{grid-template-columns:1fr;}}
+    h1{margin:0;font-size:28px;letter-spacing:.2px}
+    .sub{color:var(--subtext);margin-top:4px}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .btn{appearance:none;border:none;cursor:pointer;border-radius:12px;padding:10px 14px;font-weight:700;letter-spacing:.3px}
+    .btn-primary{background:linear-gradient(180deg, #2b6efb, #1f4bd8);color:white;border:1px solid rgba(255,255,255,.12)}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.15);color:var(--subtext)}
+    .btn-danger{background:transparent;border:1px solid rgba(255,80,80,.6);color:#ffbdbd}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .field{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+    label{font-size:13px;color:var(--subtext)}
+    input, select{background:#0f1633;color:var(--text);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:14px;outline:none}
+    .list{display:flex;flex-direction:column;gap:8px}
+    .chip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0e1430;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+    .chip small{color:var(--subtext)}
+    .pill{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:var(--muted)}
+    .copy{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace; background:#0e1430;border:1px dashed rgba(255,255,255,.15);padding:10px;border-radius:10px;color:#cad6ff}
+    .pitch{position:relative;aspect-ratio: 105/68;background:linear-gradient(180deg,#0a3b1a,#08511e 40%,#074118);border-radius:14px;border:2px solid rgba(255,255,255,.18);overflow:hidden}
+    .pitch:before,.pitch:after{content:\"\";position:absolute;inset:0;border:2px solid rgba(255,255,255,.25);border-radius:14px;pointer-events:none}
+    .pos{position:absolute;transform:translate(-50%,-50%);padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.35);backdrop-filter: blur(4px);color:#fff;font-size:12px;white-space:nowrap}
+    .pos.filled{background:rgba(124,242,154,.15);border-color:rgba(124,242,154,.9)}
+    .pos.gk{background:rgba(124,200,242,.15);border-color:rgba(124,200,242,.9)}
+    .small-x{background:transparent;border:0;color:#ffb3b3;font-weight:700;font-size:14px;cursor:pointer;padding:6px 8px;border-radius:8px}
+    .footer{margin-top:14px;color:#9db0ff;font-size:12px}
+    .hidden{display:none !important}
+    .me-tag{font-size:11px;background:rgba(124,242,154,.12);padding:4px 8px;border-radius:999px;border:1px solid rgba(124,242,154,.6);color:var(--text)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badge" id="matchIdBadge">Cargando…</div>
+        <h1 id="title">Partido</h1>
+        <div class="sub" id="subtitle">Fecha & lugar</div>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" id="adminBtn" title="Abrir panel admin">Admin</button>
+        <button class="btn btn-primary" id="shareBtn" title="Copiar link para WhatsApp">Compartir link</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Columna izquierda: Lista de cupos -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div class="pill" id="modeLabel">Modo lectura</div>
+          <div class="pill" id="statusLabel">Inscripciones abiertas</div>
+        </div>
+
+        <div class="field">
+          <label>Tu nombre</label>
+          <input id="nameInput" placeholder="Ej: Gonza" maxlength="40" />
+        </div>
+        <div class="row" style="gap:8px;margin:8px 0 16px">
+          <button class="btn btn-primary" id="joinBtn">Ocupar lugar</button>
+          <button class="btn btn-ghost" id="leaveBtn">Liberar mi lugar</button>
+        </div>
+
+        <h3 style="margin:10px 0 6px">Titulares</h3>
+        <div class="list" id="starters"></div>
+
+        <h3 style="margin:14px 0 6px">Suplentes</h3>
+        <div class="list" id="subs"></div>
+      </div>
+
+      <!-- Columna derecha: Cancha y admin -->
+      <div class="card">
+        <div class="pitch" id="pitch"></div>
+        <div class="footer">Las posiciones se asignan automáticamente en el orden de inscripción.</div>
+      </div>
+    </div>
+
+    <!-- Panel Admin -->
+    <div class="card hidden" id="adminPanel" style="margin-top:16px">
+      <h2 style="margin:0 0 8px">Panel admin</h2>
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <div class="field" style="min-width:240px;flex:1">
+          <label>ID del partido (para el link)</label>
+          <input id="matchIdInput" placeholder="Ej: partido-rosario-2025-10-25" />
+        </div>
+        <div class="field" style="min-width:180px">
+          <label>Tamaño</label>
+          <select id="sizeSelect">
+            <option value="5">Fútbol 5 (1-2-1-1)</option>
+            <option value="7">Fútbol 7 (1-2-3-1)</option>
+            <option value="11">Fútbol 11 (4-4-2)</option>
+            <option value="custom">Personalizado…</option>
+          </select>
+        </div>
+        <div class="field" style="min-width:140px">
+          <label>Máx. titulares</label>
+          <input id="maxPlayersInput" type="number" min="1" max="22" />
+        </div>
+      </div>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        <div class="field" style="min-width:280px;flex:1">
+          <label>Título</label>
+          <input id="titleInput" placeholder="Partido día tal en tal lugar" />
+        </div>
+        <div class="field" style="min-width:280px;flex:1">
+          <label>Subtítulo (fecha y lugar)</label>
+          <input id="subtitleInput" placeholder="Sábado 25/10 · Club Tal, Rosario" />
+        </div>
+      </div>
+      <div class="row" style="gap:8px;margin:12px 0">
+        <button class="btn btn-primary" id="saveMatchBtn">Crear/Actualizar partido</button>
+        <button class="btn btn-ghost" id="toggleStatusBtn">Cerrar/Abrir inscripciones</button>
+        <button class="btn btn-danger" id="clearAllBtn" title="Vaciar listas">Vaciar listas</button>
+      </div>
+      <div class="copy" id="shareBox">Link para compartir: <span id="shareLink">(guardá primero)</span></div>
+      <p class="footer">Seguridad simple por contraseña ("clave123"). No usar para eventos públicos masivos.</p>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <details>
+        <summary><strong>Configuración de base de datos (opcional)</strong> · Funciona 100% estático con <em>modo demo</em>, pero para compartir y que todos vean lo mismo necesitás Firebase.</summary>
+        <div class="field"><label>1) Creá un proyecto en <a href="https://console.firebase.google.com" target="_blank">Firebase</a> → Agregar app web → copiá la "config"</label></div>
+        <div class="field"><label>2) En Firestore Database → Crear base de datos (modo de prueba)</label></div>
+        <div class="field"><label>3) Pegá tu configuración abajo y recargá la página</label></div>
+        <pre class="copy" style="white-space:pre-wrap">const firebaseConfig = {
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_PROJECT.firebaseapp.com",
+  projectId: "TU_PROJECT",
+  storageBucket: "TU_PROJECT.appspot.com",
+  messagingSenderId: "...",
+  appId: "..."
+};</pre>
+      </details>
+    </div>
+  </div>
+
+  <!-- Firebase (opcional). Si no configurás, funciona en modo local/demo. -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
+
+  <script>
+    // ==============================
+    //  🔧 PEGÁ ACÁ TU CONFIG DE FIREBASE (opcional)
+    // ==============================
+const firebaseConfig = {
+  apiKey: "AIzaSyAOPwvFOTDrPM-IjWR9tf0atnctBW9jVFA",
+  authDomain: "futbol-df059.firebaseapp.com",
+  projectId: "futbol-df059",
+  storageBucket: "futbol-df059.firebasestorage.app",
+  messagingSenderId: "444387389653",
+  appId: "1:444387389653:web:2369bbc7d2bd58c235325c",
+  measurementId: "G-0LY74150DW"
+};
+
+    // ========= Estado global sencillo =========
+    const state = {
+      useFirestore: false,
+      db: null,
+      matchId: new URLSearchParams(location.search).get('id') || 'demo',
+      match: {
+        id: 'demo',
+        title: 'Partido día tal en tal lugar',
+        subtitle: 'Sábado · Club Tal, Rosario',
+        size: 5,
+        maxPlayers: 5,
+        open: true,
+        starters: [],
+        subs: []
+      },
+      // Token por cliente -> garantiza "1 nombre por sesión"
+      myToken: (localStorage.getItem('myToken') || (() => { const t = crypto.randomUUID(); localStorage.setItem('myToken', t); return t; })()),
+      admin: false,
+      unsub: null,
+    };
+
+    // ========= Utilidades =========
+    const $ = sel => document.querySelector(sel);
+    const el = (tag, cls, html) => { const n = document.createElement(tag); if(cls) n.className = cls; if(html!==undefined) n.innerHTML = html; return n; };
+
+    function defaultFormation(size){
+      if(size==5){
+        return [
+          {x:50,y:92,label:'GK',gk:true},
+          {x:25,y:60,label:'DF'},
+          {x:75,y:60,label:'DF'},
+          {x:50,y:35,label:'MF'},
+          {x:50,y:12,label:'FW'},
+        ];
+      }
+      if(size==7){
+        return [
+          {x:50,y:92,label:'GK',gk:true},
+          {x:25,y:70,label:'DF'},
+          {x:75,y:70,label:'DF'},
+          {x:25,y:42,label:'MF'},
+          {x:50,y:38,label:'MF'},
+          {x:75,y:42,label:'MF'},
+          {x:50,y:14,label:'FW'},
+        ];
+      }
+      return [
+        {x:50,y:94,label:'GK',gk:true},
+        {x:12,y:74,label:'LB'},
+        {x:37,y:72,label:'CB'},
+        {x:63,y:72,label:'CB'},
+        {x:88,y:74,label:'RB'},
+        {x:12,y:46,label:'LM'},
+        {x:37,y:46,label:'CM'},
+        {x:63,y:46,label:'CM'},
+        {x:88,y:46,label:'RM'},
+        {x:35,y:22,label:'ST'},
+        {x:65,y:22,label:'ST'},
+      ];
+    }
+
+    // ========= Persistencia =========
+    function localKey(id){ return `match:${id}`; }
+
+    async function initStore(){
+      try{
+        if(firebaseConfig && typeof firebase !== 'undefined'){
+          const app = firebase.initializeApp(firebaseConfig);
+          const db = firebase.firestore();
+          state.useFirestore = true; state.db = db;
+          console.log('Firestore habilitado');
+        } else {
+          console.log('Modo local/demo (sin Firestore)');
+        }
+      }catch(e){ console.warn('Firebase no inicializado, uso localStorage', e); }
+    }
+
+    // Guardar y REFRESCAR UI al instante
+    async function saveMatch(){
+      const data = structuredClone(state.match);
+      if(state.useFirestore){
+        await state.db.collection('matches').doc(state.match.id).set(data);
+      } else {
+        localStorage.setItem(localKey(state.match.id), JSON.stringify(data));
+      }
+      // 🔄 Actualiza la UI inmediatamente para todos los casos
+      render();
+    }
+
+    async function loadMatch(id){
+      let data = null;
+      if(state.useFirestore){
+        const ref = state.db.collection('matches').doc(id);
+        const snap = await ref.get();
+        data = snap.exists ? snap.data() : null;
+      } else {
+        const raw = localStorage.getItem(localKey(id));
+        data = raw ? JSON.parse(raw) : null;
+      }
+      if(!data){
+        data = {
+          id,
+          title: 'Partido día tal en tal lugar',
+          subtitle: 'Sábado · Club Tal, Rosario',
+          size: 5,
+          maxPlayers: 5,
+          open: true,
+          starters: [],
+          subs: []
+        };
+        state.match = data; await saveMatch();
+      } else {
+        state.match = data;
+      }
+
+      // realtime listener en Firestore
+      if(state.useFirestore){
+        if(state.unsub) state.unsub();
+        state.unsub = state.db.collection('matches').doc(id).onSnapshot(s=>{
+          if(s.exists){ state.match = s.data(); render(); }
+        });
+      }
+
+      render();
+    }
+
+    // ========= Lógica de negocio =========
+    function currentSignup(){
+      const token = state.myToken;
+      const find = (arr)=>arr.find(p=>p.token===token);
+      return find(state.match.starters) || find(state.match.subs) || null;
+    }
+
+    async function join(name){
+      name = (name||'').trim();
+      if(!name) return alert('Ingresá tu nombre');
+      if(!state.match.open) return alert('Las inscripciones están cerradas');
+
+      // si ya estás anotado por este token, no permitimos doble inscripción
+      const already = currentSignup();
+      if(already){
+        return alert('Ya estás anotado con ese dispositivo. Si querés, elimínate y anotá otro nombre.');
+      }
+
+      // evitar duplicados por nombre de otros (case-insensitive)
+      const existsName = [...state.match.starters, ...state.match.subs].some(p=>p.name.toLowerCase()===name.toLowerCase());
+      if(existsName) return alert('Ese nombre ya está anotado. Probá agregar una inicial.');
+
+      const person = { name, token: state.myToken, ts: Date.now() };
+      if(state.match.starters.length < state.match.maxPlayers){
+        state.match.starters.push(person);
+      } else {
+        state.match.subs.push(person);
+      }
+      await saveMatch();
+      // opcional: vaciamos el input y actualizamos botones
+      $('#nameInput').value = '';
+    }
+
+    async function leave(){
+      const token = state.myToken;
+      const removeFrom = (arr)=>{
+        const i = arr.findIndex(p=>p.token===token);
+        if(i>-1){ arr.splice(i,1); return true; }
+        return false;
+      }
+      const changed = removeFrom(state.match.starters) || removeFrom(state.match.subs);
+      if(!changed) return alert('No estabas anotado');
+      await rebalance();
+      await saveMatch();
+    }
+
+    // cuando alguien (cualquiera) se saca, promovemos suplente
+    async function rebalance(){
+      while(state.match.starters.length < state.match.maxPlayers && state.match.subs.length>0){
+        state.match.starters.push(state.match.subs.shift());
+      }
+    }
+
+    // remover por admin o por la X de tu propio nombre
+    async function removeByToken(token){
+      const removeFrom = (arr)=>{
+        const i = arr.findIndex(p=>p.token===token);
+        if(i>-1){ arr.splice(i,1); return true; }
+        return false;
+      }
+      const changed = removeFrom(state.match.starters) || removeFrom(state.match.subs);
+      if(!changed) return false;
+      await rebalance();
+      await saveMatch();
+      return true;
+    }
+
+    // ========= Render =========
+    function render(){
+      $('#matchIdBadge').textContent = `Partido: ${state.match.id}`;
+      $('#title').textContent = state.match.title;
+      $('#subtitle').textContent = state.match.subtitle;
+      $('#statusLabel').textContent = state.match.open ? 'Inscripciones abiertas' : 'Inscripciones cerradas';
+      $('#modeLabel').textContent = state.admin ? 'Admin activo' : (state.useFirestore ? 'Conectado a Firestore' : 'Modo demo/local');
+
+      // Botones join/leave según si estás anotado
+      const signed = !!currentSignup();
+      const joinBtn = $('#joinBtn');
+      joinBtn.disabled = signed || !state.match.open;
+      joinBtn.textContent = signed ? 'Ya estás anotado' : 'Ocupar lugar';
+      $('#leaveBtn').disabled = !signed;
+
+      // Lista titulares
+      const starters = $('#starters'); starters.innerHTML='';
+      const max = state.match.maxPlayers;
+      for(let i=0;i<max;i++){
+        const p = state.match.starters[i];
+        const item = el('div','chip');
+        const left = document.createElement('div');
+        if(p){
+          left.innerHTML = `<strong>${p.name}</strong><br><small>Titular #${i+1}</small>`;
+        } else {
+          left.innerHTML = `<small>Vacante ${i+1}</small>`;
+        }
+        item.appendChild(left);
+
+        const right = el('div','row');
+
+        // si el nombre pertenece a este cliente, mostrar X para borrar (auto-liberarse)
+        if(p && p.token === state.myToken){
+          const mebtn = el('button','small-x','✕');
+          mebtn.title = 'Salir (liberar tu lugar)';
+          mebtn.onclick = async ()=>{ if(confirm('¿Querés liberar tu lugar?')){ await removeByToken(state.myToken); } };
+          right.appendChild(mebtn);
+          right.appendChild(el('div','me-tag','Tú'));
+        } else {
+          // admin puede quitar a cualquiera
+          if(state.admin && p){
+            const kick = el('button','btn btn-danger','Quitar');
+            kick.onclick = async()=>{ if(confirm(`Quitar a ${p.name}?`)){ await removeByToken(p.token); } };
+            right.appendChild(kick);
+          }
+        }
+
+        item.appendChild(right);
+        starters.appendChild(item);
+      }
+
+      // Lista suplentes
+      const subs = $('#subs'); subs.innerHTML='';
+      state.match.subs.forEach((p,idx)=>{
+        const item = el('div','chip');
+        item.appendChild(el('div',null, `<strong>${p.name}</strong><br><small>Suplente #${idx+1}</small>`));
+        const right = el('div','row');
+
+        if(p.token === state.myToken){
+          const mebtn = el('button','small-x','✕');
+          mebtn.title = 'Salir (liberar tu lugar)';
+          mebtn.onclick = async ()=>{ if(confirm('¿Querés liberarte?')){ await removeByToken(state.myToken); } };
+          right.appendChild(mebtn);
+          right.appendChild(el('div','me-tag','Tú'));
+        } else {
+          if(state.admin){
+            const del = el('button','btn btn-danger','Quitar');
+            del.onclick = async()=>{ if(confirm(`Quitar a ${p.name}?`)){ await removeByToken(p.token); } };
+            right.appendChild(del);
+          }
+        }
+
+        item.appendChild(right);
+        subs.appendChild(item);
+      });
+
+      renderPitch();
+
+      // Admin panel fields
+      $('#matchIdInput').value = state.match.id;
+      $('#titleInput').value = state.match.title;
+      $('#subtitleInput').value = state.match.subtitle;
+      $('#maxPlayersInput').value = state.match.maxPlayers;
+      const sizeVal = [5,7,11].includes(state.match.size) ? String(state.match.size) : 'custom';
+      $('#sizeSelect').value = sizeVal;
+
+      $('#adminPanel').classList.toggle('hidden', !state.admin);
+
+      // Link para compartir
+      const url = `${location.origin}${location.pathname}?id=${encodeURIComponent(state.match.id)}`;
+      $('#shareLink').textContent = url;
+    }
+
+    function renderPitch(){
+      const root = $('#pitch'); root.innerHTML='';
+      const formation = defaultFormation(state.match.size);
+      const names = state.match.starters.map(s=>s.name);
+      formation.forEach((pos, i)=>{
+        const n = names[i];
+        const b = el('div', 'pos' + (pos.gk?' gk':'') + (n?' filled':''), n ? `${pos.label}: <strong>${n}</strong>` : pos.label);
+        b.style.left = pos.x+'%'; b.style.top = pos.y+'%';
+        root.appendChild(b);
+      });
+    }
+
+    // ========= Admin acciones =========
+    async function adminSave(){
+      const id = $('#matchIdInput').value.trim() || 'partido';
+      const title = $('#titleInput').value.trim() || 'Partido';
+      const subtitle = $('#subtitleInput').value.trim() || '';
+      let sizeSel = $('#sizeSelect').value;
+      let maxPlayers = parseInt($('#maxPlayersInput').value,10) || 5;
+      if(sizeSel!== 'custom'){ maxPlayers = parseInt(sizeSel,10); }
+
+      const wasId = state.match.id;
+      state.match = { ...state.match, id, title, subtitle, size: sizeSel==='custom'?maxPlayers:maxPlayers, maxPlayers };
+
+      if(wasId !== id){
+        await saveMatch();
+        history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
+      }
+      await saveMatch();
+    }
+
+    // ========= Eventos UI =========
+    $('#joinBtn').onclick = ()=>join($('#nameInput').value);
+    $('#leaveBtn').onclick = ()=>leave();
+
+    $('#adminBtn').onclick = ()=>{
+      const pass = prompt('Contraseña admin:');
+      if(pass==='clave123'){ state.admin = true; render(); alert('Admin activado'); }
+      else alert('Contraseña incorrecta');
+    };
+
+    $('#saveMatchBtn').onclick = adminSave;
+    $('#toggleStatusBtn').onclick = async()=>{ state.match.open = !state.match.open; await saveMatch(); };
+    $('#clearAllBtn').onclick = async()=>{ if(confirm('¿Vaciar titulares y suplentes?')){ state.match.starters=[]; state.match.subs=[]; await saveMatch(); } };
+
+    $('#sizeSelect').onchange = (e)=>{ const v = e.target.value; if(v==='custom'){ $('#maxPlayersInput').disabled=false; } else { $('#maxPlayersInput').value = v; $('#maxPlayersInput').disabled=true; } };
+    $('#shareBtn').onclick = ()=>{ const url = `${location.origin}${location.pathname}?id=${encodeURIComponent(state.match.id)}`; navigator.clipboard.writeText(url).then(()=>alert('Link copiado. Pegalo en WhatsApp')) ; };
+
+    // ========= Init =========
+    (async function start(){
+      await initStore();
+      await loadMatch(state.matchId);
+      $('#sizeSelect').dispatchEvent(new Event('change'));
+    })();
+  </script>
+</body>
+</html>
