@@ -475,22 +475,38 @@ const firebaseConfig = {
 
     // ========= Admin acciones =========
     async function adminSave(){
-      const id = $('#matchIdInput').value.trim() || 'partido';
-      const title = $('#titleInput').value.trim() || 'Partido';
-      const subtitle = $('#subtitleInput').value.trim() || '';
-      let sizeSel = $('#sizeSelect').value;
-      let maxPlayers = parseInt($('#maxPlayersInput').value,10) || 5;
-      if(sizeSel!== 'custom'){ maxPlayers = parseInt(sizeSel,10); }
+  const id = $('#matchIdInput').value.trim() || 'partido';
+  const title = $('#titleInput').value.trim() || 'Partido';
+  const subtitle = $('#subtitleInput').value.trim() || '';
 
-      const wasId = state.match.id;
-      state.match = { ...state.match, id, title, subtitle, size: sizeSel==='custom'?maxPlayers:maxPlayers, maxPlayers };
+  let sizeSel = $('#sizeSelect').value;
+  let maxPlayers = parseInt($('#maxPlayersInput').value,10) || 5;
+  if (sizeSel !== 'custom') maxPlayers = parseInt(sizeSel, 10);
 
-      if(wasId !== id){
-        await saveMatch();
-        history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
-      }
-      await saveMatch();
-    }
+  // en esta app size = cantidad de titulares
+  const size = maxPlayers;
+
+  const idChanged = state.match.id !== id;
+
+  // actualizamos el estado local
+  state.match = { ...state.match, id, title, subtitle, size, maxPlayers };
+
+  if (idChanged) {
+    // guardamos con el nuevo ID
+    await saveMatch();
+
+    // actualizamos la URL y el matchId usado internamente
+    history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
+    state.matchId = id;
+
+    // cambiamos el listener de Firestore al nuevo documento
+    if (state.unsub) { state.unsub(); state.unsub = null; }
+    await loadMatch(id); // esto vuelve a renderizar y engancha onSnapshot
+  } else {
+    await saveMatch();
+  }
+}
+
 
     // ========= Eventos UI =========
     $('#joinBtn').onclick = ()=>join($('#nameInput').value);
